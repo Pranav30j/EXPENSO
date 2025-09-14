@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-py"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  password_hash String?
+  google_id     String?   @unique
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  // Relations
+  expenses      Expense[]
+  income        Income[]
+  budgets       Budget[]
+
+  @@map("users")
+}
+
+model Expense {
+  id          String    @id @default(cuid())
+  amount      Float
+  description String
+  category    String
+  date        DateTime
+  receipt_url String?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  // Relations
+  user_id     String
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("expenses")
+}
+
+model Income {
+  id         String   @id @default(cuid())
+  amount     Float
+  source     String
+  date       DateTime
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  user_id    String
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("income")
+}
+
+model Budget {
+  id           String   @id @default(cuid())
+  month        String   // Format: "YYYY-MM"
+  limit_amount Float
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  // Relations
+  user_id      String
+  user         User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("budgets")
+}
+
